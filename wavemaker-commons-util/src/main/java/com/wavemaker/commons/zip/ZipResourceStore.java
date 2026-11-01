@@ -349,7 +349,7 @@ abstract class ZipResourceStore implements ResourceStore {
         }
 
         /**
-         * Details for a single entry from the {@link }.
+         * Details for a single entry from the {@link ZipFile}.
          */
         private abstract class ZipFileDetailsEntry {
 
