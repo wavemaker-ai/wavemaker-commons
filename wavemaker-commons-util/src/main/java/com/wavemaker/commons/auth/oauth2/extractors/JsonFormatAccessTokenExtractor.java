@@ -35,7 +35,7 @@ public class JsonFormatAccessTokenExtractor extends MediaTypeBasedAccessTokenExt
         JsonNode jsonNode = JSONUtils.readTree(accessTokenRequestContext.getResponseBody());
         if (jsonNode.has(OAuth2Constants.ACCESS_TOKEN)) {
             JsonNode textNode = jsonNode.get(OAuth2Constants.ACCESS_TOKEN);
-            return textNode.isString() ? textNode.asText() : null;
+            return textNode.isString() || textNode.isNumber() ? textNode.asString() : null;
         }
         return null;
     }

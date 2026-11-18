@@ -30,6 +30,11 @@ public class AccessTokenResponseExtractorTest {
     }
 
     @Test
+    public void readsANumericAccessToken() {
+        assertEquals("12345", extract("{\"access_token\":12345}"));
+    }
+
+    @Test
     public void readsAnAccessTokenInsideAnObject() {
         assertEquals("abc", extract("{\"access_token\":{\"token\":\"abc\"}}"));
     }
