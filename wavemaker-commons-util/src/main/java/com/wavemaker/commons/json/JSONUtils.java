@@ -57,7 +57,7 @@ public class JSONUtils {
         );
         module.addSerializer(HttpHeaders.class, new HttpHeadersSerializer());
         module.addDeserializer(HttpHeaders.class, new HttpHeadersDeSerializer());
-        objectMapper = Jackson2JsonMapper.builder()
+        objectMapper = WMJsonMapper.builder()
             .enable(MapperFeature.DEFAULT_VIEW_INCLUSION)
             .typeFactory(TypeFactory.createDefaultInstance().withClassLoader(JSONUtils.class.getClassLoader()))
             .addModule(module)

@@ -17,9 +17,9 @@ package com.wavemaker.commons.json;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-public final class Jackson2JsonMapper {
+public final class WMJsonMapper {
 
-    private Jackson2JsonMapper() {
+    private WMJsonMapper() {
     }
 
     public static JsonMapper.Builder builder() {

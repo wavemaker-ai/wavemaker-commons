@@ -25,18 +25,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
-public class Jackson2JsonMapperTest {
+public class WMJsonMapperTest {
 
     @Test
     public void writesAcronymPropertiesAsJackson2Did() {
-        ObjectMapper mapper = Jackson2JsonMapper.builder().build();
+        ObjectMapper mapper = WMJsonMapper.builder().build();
 
         assertEquals("{\"id\":1,\"name\":\"n\",\"url\":\"u\"}", mapper.writeValueAsString(new Sample()));
     }
 
     @Test
     public void readsAcronymPropertiesAsJackson2Did() {
-        ObjectMapper mapper = Jackson2JsonMapper.builder().build();
+        ObjectMapper mapper = WMJsonMapper.builder().build();
 
         Sample sample = mapper.readValue("{\"url\":\"x\",\"id\":7}", Sample.class);
 
@@ -46,14 +46,14 @@ public class Jackson2JsonMapperTest {
 
     @Test
     public void writesDatesAsEpochMillis() {
-        ObjectMapper mapper = Jackson2JsonMapper.builder().build();
+        ObjectMapper mapper = WMJsonMapper.builder().build();
 
         assertEquals("{\"created\":1700000000000}", mapper.writeValueAsString(Map.of("created", new Date(1700000000000L))));
     }
 
     @Test
     public void readsBuilderAcronymPropertiesAsJackson2Did() {
-        ObjectMapper mapper = Jackson2JsonMapper.builder().build();
+        ObjectMapper mapper = WMJsonMapper.builder().build();
 
         assertEquals("x", mapper.readValue("{\"url\":\"x\"}", Built.class).url);
     }
