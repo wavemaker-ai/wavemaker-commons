@@ -35,7 +35,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ext.sql.JavaSqlDateSerializer;
-import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.type.TypeFactory;
 import com.wavemaker.commons.MessageResource;
@@ -58,9 +57,8 @@ public class JSONUtils {
         );
         module.addSerializer(HttpHeaders.class, new HttpHeadersSerializer());
         module.addDeserializer(HttpHeaders.class, new HttpHeadersDeSerializer());
-        objectMapper = JsonMapper.builderWithJackson2Defaults()
+        objectMapper = Jackson2JsonMapper.builder()
             .enable(MapperFeature.DEFAULT_VIEW_INCLUSION)
-            .accessorNaming(new Jackson2AccessorNamingStrategy.Provider())
             .typeFactory(TypeFactory.createDefaultInstance().withClassLoader(JSONUtils.class.getClassLoader()))
             .addModule(module)
             .build();

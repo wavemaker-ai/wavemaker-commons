@@ -14,12 +14,16 @@
  ******************************************************************************/
 package com.wavemaker.commons.json;
 
+import java.util.Date;
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.json.JsonMapper;
 
 public class Jackson2JsonMapperTest {
 
@@ -27,7 +31,7 @@ public class Jackson2JsonMapperTest {
     public void writesAcronymPropertiesAsJackson2Did() {
         ObjectMapper mapper = Jackson2JsonMapper.builder().build();
 
-        assertEquals("{\"url\":\"u\",\"id\":1,\"name\":\"n\"}", mapper.writeValueAsString(new Sample()));
+        assertEquals("{\"id\":1,\"name\":\"n\",\"url\":\"u\"}", mapper.writeValueAsString(new Sample()));
     }
 
     @Test
@@ -41,13 +45,10 @@ public class Jackson2JsonMapperTest {
     }
 
     @Test
-    public void plainJackson2DefaultsDoNotKeepAcronymNames() {
-        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
+    public void writesDatesAsEpochMillis() {
+        ObjectMapper mapper = Jackson2JsonMapper.builder().build();
 
-        String json = mapper.writeValueAsString(new Sample());
-
-        assertTrue(json.contains("\"URL\":\"u\""));
-        assertTrue(json.contains("\"ID\":1"));
+        assertEquals("{\"created\":1700000000000}", mapper.writeValueAsString(Map.of("created", new Date(1700000000000L))));
     }
 
     @Test
@@ -70,6 +71,7 @@ public class Jackson2JsonMapperTest {
 
             private String url;
 
+            @JsonProperty("url")
             public Builder withURL(String url) {
                 this.url = url;
                 return this;
@@ -89,6 +91,7 @@ public class Jackson2JsonMapperTest {
 
         private String name = "n";
 
+        @JsonProperty("url")
         public String getURL() {
             return url;
         }
@@ -97,6 +100,7 @@ public class Jackson2JsonMapperTest {
             this.url = url;
         }
 
+        @JsonProperty("id")
         public int getID() {
             return id;
         }

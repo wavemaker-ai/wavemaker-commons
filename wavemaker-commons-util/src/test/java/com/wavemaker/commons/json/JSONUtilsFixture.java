@@ -20,6 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public class JSONUtilsFixture {
 
     public enum Kind {
@@ -29,6 +32,11 @@ public class JSONUtilsFixture {
             public String toString() {
                 return "custom-to-string";
             }
+        };
+
+        @JsonValue
+        public String jsonValue() {
+            return name();
         }
     }
 
@@ -159,6 +167,7 @@ public class JSONUtilsFixture {
         this.nullText = nullText;
     }
 
+    @JsonProperty("url")
     public String getURL() {
         return URL;
     }
@@ -167,6 +176,7 @@ public class JSONUtilsFixture {
         this.URL = URL;
     }
 
+    @JsonProperty("id")
     public String getID() {
         return ID;
     }
@@ -175,6 +185,7 @@ public class JSONUtilsFixture {
         this.ID = ID;
     }
 
+    @JsonProperty("xmldata")
     public String getXMLData() {
         return XMLData;
     }

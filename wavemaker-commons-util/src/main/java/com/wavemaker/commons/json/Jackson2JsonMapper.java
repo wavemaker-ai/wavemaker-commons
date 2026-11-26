@@ -14,6 +14,7 @@
  ******************************************************************************/
 package com.wavemaker.commons.json;
 
+import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 public final class Jackson2JsonMapper {
@@ -22,7 +23,7 @@ public final class Jackson2JsonMapper {
     }
 
     public static JsonMapper.Builder builder() {
-        return JsonMapper.builderWithJackson2Defaults()
-            .accessorNaming(new Jackson2AccessorNamingStrategy.Provider());
+        return JsonMapper.builder()
+            .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 }

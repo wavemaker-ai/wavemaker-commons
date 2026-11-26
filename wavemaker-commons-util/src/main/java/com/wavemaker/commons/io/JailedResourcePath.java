@@ -16,6 +16,8 @@ package com.wavemaker.commons.io;
 
 import org.springframework.util.Assert;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 import static com.wavemaker.commons.io.ResourceStringFormat.FULL;
 import static com.wavemaker.commons.io.ResourceStringFormat.UNJAILED;
 
@@ -36,6 +38,7 @@ public final class JailedResourcePath {
      * @param jailPath the jail path
      * @param path     the path
      */
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     public JailedResourcePath(ResourcePath jailPath, ResourcePath path) {
         Assert.notNull(jailPath, "JailPath must not be null");
         Assert.notNull(path, "Path must not be null");
