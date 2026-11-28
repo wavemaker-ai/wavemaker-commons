@@ -22,11 +22,13 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.AlgorithmParameterSpec;
+import java.util.Arrays;
 import java.util.Base64;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.Mac;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -41,11 +43,20 @@ public class CryptoUtils {
     private static final String SECRET_KEY_SPEC_ALGORITHM = "AES";
     private static final int GCM_IV_LENGTH = 12;
 
+    private static final int KEY_LENGTH = 32;
+    private static final String HMAC_ALGORITHM = "HmacSHA256";
+    private static final byte[] MASTER_KEY_INFO = "wavemaker-master-key".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] CONTEXT_KEY_INFO = "wavemaker-context-key".getBytes(StandardCharsets.UTF_8);
+
     private CryptoUtils() {
     }
 
     public static String encrypt(String key, String plaintext) {
-        SecretKeySpec secretKeySpec = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), SECRET_KEY_SPEC_ALGORITHM);
+        return encrypt(key.getBytes(StandardCharsets.UTF_8), plaintext);
+    }
+
+    private static String encrypt(byte[] key, String plaintext) {
+        SecretKeySpec secretKeySpec = new SecretKeySpec(key, SECRET_KEY_SPEC_ALGORITHM);
         byte[] iv = new byte[GCM_IV_LENGTH];
         SECURE_RANDOM.nextBytes(iv);
         GCMParameterSpec parameterSpec = new GCMParameterSpec(128, iv);
@@ -66,7 +77,11 @@ public class CryptoUtils {
     }
 
     public static String decrypt(String key, String encryptedText) {
-        SecretKeySpec secretKeySpec = new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), SECRET_KEY_SPEC_ALGORITHM);
+        return decrypt(key.getBytes(StandardCharsets.UTF_8), encryptedText);
+    }
+
+    private static String decrypt(byte[] key, String encryptedText) {
+        SecretKeySpec secretKeySpec = new SecretKeySpec(key, SECRET_KEY_SPEC_ALGORITHM);
         byte[] cipherMessage = Base64.getDecoder().decode(encryptedText);
         AlgorithmParameterSpec gcmParameterSpec = new GCMParameterSpec(128, cipherMessage, 0, GCM_IV_LENGTH);
         try {
@@ -76,6 +91,66 @@ public class CryptoUtils {
             return new String(plainText, StandardCharsets.UTF_8);
         } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | InvalidAlgorithmParameterException |
                  IllegalBlockSizeException | BadPaddingException e) {
+            throw new WMRuntimeException(e);
+        }
+    }
+
+    public static byte[] deriveMasterKey(byte[] keyA, byte[] keyB) {
+        requireKey(keyA, "keyA");
+        requireKey(keyB, "keyB");
+        return expand(hmac(keyA, keyB), MASTER_KEY_INFO);
+    }
+
+    public static String encryptWithContext(byte[] masterKey, String context, String plaintext) {
+        if (plaintext == null) {
+            throw new WMRuntimeException("Value to encrypt must not be null");
+        }
+        return encrypt(deriveContextKey(masterKey, context), plaintext);
+    }
+
+    public static String decryptWithContext(byte[] masterKey, String context, String encryptedText) {
+        if (encryptedText == null) {
+            throw new WMRuntimeException("Encrypted value must not be null");
+        }
+        byte[] contextKey = deriveContextKey(masterKey, context);
+        try {
+            return decrypt(contextKey, encryptedText);
+        } catch (IllegalArgumentException e) {
+            throw new WMRuntimeException("Encrypted value is malformed", e);
+        } catch (WMRuntimeException e) {
+            throw new WMRuntimeException("Unable to decrypt the value with the given key and context", e);
+        }
+    }
+
+    private static void requireKey(byte[] key, String name) {
+        if (key == null || key.length == 0) {
+            throw new WMRuntimeException(name + " must not be empty");
+        }
+        if (key.length != KEY_LENGTH) {
+            throw new WMRuntimeException(name + " must be exactly " + KEY_LENGTH + " bytes");
+        }
+    }
+
+    private static byte[] deriveContextKey(byte[] masterKey, String context) {
+        requireKey(masterKey, "masterKey");
+        if (context == null || context.isEmpty()) {
+            throw new WMRuntimeException("Encryption context must not be empty");
+        }
+        return expand(hmac(context.getBytes(StandardCharsets.UTF_8), masterKey), CONTEXT_KEY_INFO);
+    }
+
+    private static byte[] expand(byte[] pseudoRandomKey, byte[] info) {
+        byte[] input = Arrays.copyOf(info, info.length + 1);
+        input[info.length] = 1;
+        return hmac(pseudoRandomKey, input);
+    }
+
+    private static byte[] hmac(byte[] key, byte[] data) {
+        try {
+            Mac mac = Mac.getInstance(HMAC_ALGORITHM);
+            mac.init(new SecretKeySpec(key, HMAC_ALGORITHM));
+            return mac.doFinal(data);
+        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
             throw new WMRuntimeException(e);
         }
     }
