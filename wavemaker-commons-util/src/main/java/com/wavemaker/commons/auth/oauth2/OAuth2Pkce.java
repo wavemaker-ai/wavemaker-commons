@@ -14,10 +14,13 @@
  ******************************************************************************/
 package com.wavemaker.commons.auth.oauth2;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public class OAuth2Pkce {
     private boolean enabled;
     private String challengeMethod;
 
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     public OAuth2Pkce(boolean enabled, String challengeMethod) {
         this.enabled = enabled;
         this.challengeMethod = challengeMethod;

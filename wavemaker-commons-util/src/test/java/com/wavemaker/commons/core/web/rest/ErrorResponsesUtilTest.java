@@ -12,23 +12,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  ******************************************************************************/
-package com.wavemaker.commons.json;
+package com.wavemaker.commons.core.web.rest;
 
-public final class Jackson2PropertyNames {
+import org.junit.jupiter.api.Test;
 
-    private Jackson2PropertyNames() {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class ErrorResponsesUtilTest {
+
+    @Test
+    public void formatsTheFirstWaveMakerError() {
+        assertEquals("Not found: a", ErrorResponsesUtil.getErrorMessage(
+            "{\"errors\":{\"error\":[{\"messageKey\":\"k\",\"message\":\"Not found: {0}\",\"parameters\":[\"a\"]}]}}"));
     }
 
-    public static String fromAccessorSuffix(String suffix) {
-        StringBuilder name = new StringBuilder(suffix.length());
-        for (int i = 0; i < suffix.length(); i++) {
-            char c = suffix.charAt(i);
-            char lower = Character.toLowerCase(c);
-            if (c == lower) {
-                return name.append(suffix, i, suffix.length()).toString();
-            }
-            name.append(lower);
-        }
-        return name.toString();
+    @Test
+    public void returnsABodyInAnotherFormat() {
+        String body = "{\"status\":500,\"error\":\"Internal Server Error\"}";
+
+        assertEquals(body, ErrorResponsesUtil.getErrorMessage(body));
     }
 }

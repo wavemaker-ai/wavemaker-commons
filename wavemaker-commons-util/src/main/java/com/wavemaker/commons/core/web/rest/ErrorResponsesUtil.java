@@ -30,8 +30,12 @@ public class ErrorResponsesUtil {
         String errorMessage = responseBodyString;
         try {
             ErrorResponsesWrapper errorResponsesWrapper = JSONUtils.toObject(responseBodyString, ErrorResponsesWrapper.class);
+            ErrorResponses errorResponses = errorResponsesWrapper.getErrors();
+            if (errorResponses == null || errorResponses.getError() == null || errorResponses.getError().isEmpty()) {
+                return errorMessage;
+            }
             //Always Reading only the first error
-            ErrorResponse errorResponse = errorResponsesWrapper.getErrors().getError().get(0);
+            ErrorResponse errorResponse = errorResponses.getError().get(0);
             errorMessage = MessageFormat.format(errorResponse.getMessage(), errorResponse.getParameters().toArray());
         } catch (JacksonException e) {
             logger.debug("failed to parse the error response string {}", responseBodyString);

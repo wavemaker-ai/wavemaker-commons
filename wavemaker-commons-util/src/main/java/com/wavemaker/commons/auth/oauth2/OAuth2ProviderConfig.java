@@ -18,6 +18,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 /**
@@ -33,6 +34,7 @@ public class OAuth2ProviderConfig {
     private String clientSecret;
     private String sendAccessTokenAs;
     private String accessTokenParamName;
+    @JsonProperty("oAuth2Pkce")
     private OAuth2Pkce oAuth2Pkce;
     private List<Scope> scopes;
     @JsonPropertyDescription("If oauth2Flow is IMPLICIT, then clientSecret, accessTokenUrl values are not required, and oAuthPkce should be disabled.")
