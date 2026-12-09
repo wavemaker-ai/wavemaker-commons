@@ -48,7 +48,7 @@ public class WMDateDeSerializer extends JavaUtilDateDeserializer {
     public Date deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
         JsonToken currentToken = jsonParser.currentToken();
         if (currentToken == JsonToken.VALUE_STRING) {
-            String value = jsonParser.getText();
+            String value = jsonParser.getString();
             return getDate(value);
         }
         return super.deserialize(jsonParser, deserializationContext);

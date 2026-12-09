@@ -40,7 +40,7 @@ public class WMSqlDateDeSerializer extends ValueDeserializer<Date> {
     public Date deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
         JsonToken currentToken = jsonParser.currentToken();
         if (currentToken == JsonToken.VALUE_STRING) {
-            String value = jsonParser.getText();
+            String value = jsonParser.getString();
             return getDate(value);
         }
         throw new WMRuntimeException(MessageResource.create("com.wavemaker.commons.failed.to.read.token.as.java.sql.Date"));

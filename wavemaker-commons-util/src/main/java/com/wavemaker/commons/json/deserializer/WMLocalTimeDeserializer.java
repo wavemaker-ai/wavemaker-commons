@@ -37,7 +37,7 @@ public class WMLocalTimeDeserializer extends ValueDeserializer<LocalTime> {
     public LocalTime deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
         JsonToken currentToken = jsonParser.currentToken();
         if (currentToken == JsonToken.VALUE_STRING) {
-            String value = jsonParser.getText();
+            String value = jsonParser.getString();
             return getLocalDateTime(value);
         }
         throw new WMRuntimeException(MessageResource.create("com.wavemaker.commons.not.a.string.value"));
