@@ -75,5 +75,6 @@
   "com.wavemaker.userAlreadyLoggedOut": "User already logged out",
   "com.wavemaker.usernameAlreadyExists": "There is already an account registered with the given username: ${0}",
   "com.wavemaker.commons.objToJsonConversionFailed": "Failed to convert object to json ",
-  "com.wavemaker.validation.failed": "{0}"
+  "com.wavemaker.validation.failed": "{0}",
+  "com.wavemaker.runtime.operation.doesnt.exist" : "Operation does not exist with id {0}"
 }
