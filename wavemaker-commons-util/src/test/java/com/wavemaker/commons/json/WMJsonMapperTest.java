@@ -14,6 +14,7 @@
  ******************************************************************************/
 package com.wavemaker.commons.json;
 
+import java.time.Duration;
 import java.util.Date;
 import java.util.Map;
 
@@ -49,6 +50,21 @@ public class WMJsonMapperTest {
         ObjectMapper mapper = WMJsonMapper.builder().build();
 
         assertEquals("{\"created\":1700000000000}", mapper.writeValueAsString(Map.of("created", new Date(1700000000000L))));
+    }
+
+    @Test
+    public void writesDurationsAsSecondsAsJackson2Did() {
+        ObjectMapper mapper = WMJsonMapper.builder().build();
+
+        assertEquals("{\"timeout\":90.500000000}", mapper.writeValueAsString(Map.of("timeout", Duration.ofMillis(90500))));
+    }
+
+    @Test
+    public void readsDurationsAsSecondsOrIsoText() {
+        ObjectMapper mapper = WMJsonMapper.builder().build();
+
+        assertEquals(Duration.ofMillis(90500), mapper.readValue("90.5", Duration.class));
+        assertEquals(Duration.ofMillis(90500), mapper.readValue("\"PT1M30.5S\"", Duration.class));
     }
 
     @Test

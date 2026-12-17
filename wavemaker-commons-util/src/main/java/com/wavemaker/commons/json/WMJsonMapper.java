@@ -24,6 +24,7 @@ public final class WMJsonMapper {
 
     public static JsonMapper.Builder builder() {
         return JsonMapper.builder()
-            .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS);
+            .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .enable(DateTimeFeature.WRITE_DURATIONS_AS_TIMESTAMPS);
     }
 }
